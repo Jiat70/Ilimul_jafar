@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة الاستنطاق والجفر الرباعي | Estintaq & Jafr Talisman App</title>
+  <style>
+    :root {
+      --bg: #f4f5f8;
+      --card: #ffffff;
+      --ink: #1e2430;
+      --muted: #5f6b7a;
+      --blue: #0026cc;
+      --red: #d91c1c;
+      --border: #dce1ea;
+      --soft: #eef2fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Amiri", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: var(--red);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      font-weight: 600;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 3px 12px rgba(20, 30, 50, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.22rem;
+      color: var(--blue);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 10px 0 6px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1.08rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .step-card {
+      background: #fafbfe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .badge-num {
+      color: var(--red);
+      font-size: 1.15rem;
+    }
+
+    .badge-letters {
+      color: var(--red);
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+    }
+
+    .bast-line {
+      margin-top: 6px;
+      font-size: 1rem;
+      color: var(--muted);
+      word-spacing: 3px;
+    }
+
+    .jafr-box {
+      background: var(--soft);
+      border: 1px solid #c6d2ee;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .jafr-line {
+      margin: 4px 0;
+      font-size: 1.05rem;
+    }
+
+    .jafr-line strong {
+      color: var(--red);
+    }
+
+    /* Final Talisman Display matching Image 1 */
+    .talisman-stage {
+      margin-top: 16px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .tawakkul-border {
+      font-size: 1.05rem;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 10px auto;
+      max-width: 720px;
+    }
+
+    .talisman-line-wrap {
+      position: relative;
+      display: inline-block;
+      margin: 26px auto;
+      padding: 6px 18px;
+      max-width: 100%;
+    }
+
+    .talisman-line-wrap.with-red-line::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      height: 2.5px;
+      background: var(--red);
+      pointer-events: none;
+    }
+
+    .talisman-glyphs {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 2px;
+      word-spacing: 6px;
+      line-height: 1.7;
+    }
+
+    .copy-feedback {
+      font-size: 0.9rem;
+      color: green;
+      margin-top: 6px;
+      min-height: 1.2em;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; }
+      .talisman-stage { border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="no-print">
+      <div>
+        <h1 id="app-title">حاسبة الاستنطاق والبسط والجفر</h1>
+        <p class="subtitle" id="app-subtitle">استخراج الطلسم بالطريقة الرباعية (على عدد الطبائع الأربع)</p>
+      </div>
+      <div class="toolbar">
+        <button id="lang-btn" onclick="toggleLang()">English</button>
+        <button id="btn-example" onclick="loadExample()">مثال الشرح</button>
+        <button id="btn-copy" onclick="copyTalisman()">نسخ الطلسم</button>
+        <button class="primary" id="btn-print" onclick="window.print()">طباعة</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Inputs -->
+      <section class="card no-print">
+        <h2 id="sec-inputs">١. الجملة والإعدادات</h2>
+
+        <label for="sentence" id="lbl-sentence">أدخل الجملة:</label>
+        <textarea id="sentence" oninput="calculate()">الله يفتح علي زيد بن هدي</textarea>
+
+        <label for="tawakkul" id="lbl-tawakkul">التوكيل حول الطلسم (اختياري):</label>
+        <textarea id="tawakkul" oninput="calculate()">توكلوا يا خدام هذا الطلسم الشريف بفتح الرزق والتيسير لزيد بن هدي</textarea>
+
+        <div class="options-row">
+          <div>
+            <label for="num-mode" id="lbl-num">شكل الأرقام:</label>
+            <select id="num-mode" onchange="calculate()">
+              <option value="ar">مشرقية (١٢٣)</option>
+              <option value="en">غربية (123)</option>
+            </select>
+          </div>
+          <div>
+            <label for="taa-mode" id="lbl-taa">حرف التاء المربوطة (ة):</label>
+            <select id="taa-mode" onchange="calculate()">
+              <option value="5">كالهاء = 5</option>
+              <option value="400">كالتاء = 400</option>
+            </select>
+          </div>
+          <div>
+            <label for="yaa-mode" id="lbl-yaa">الألف المقصورة (ى):</label>
+            <select id="yaa-mode" onchange="calculate()">
+              <option value="10">كالياء = 10</option>
+              <option value="1">كالألف = 1</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <label>
+            <input type="checkbox" id="chk-redline" checked onchange="calculate()" />
+            <span id="lbl-redline">الخط الأحمر على الطلسم</span>
+          </label>
+          <label>
+            <input type="checkbox" id="chk-tawakkul" onchange="calculate()" />
+            <span id="lbl-show-tawakkul">إظهار التوكيل حول الطلسم</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Step-by-step Extraction -->
+      <section class="card no-print">
+        <h2 id="sec-steps">٢. الاستخراجات الأربعة والجفر</h2>
+        <div id="steps-container"></div>
+        <div class="jafr-box" id="jafr-container"></div>
+      </section>
+    </div>
+
+    <!-- Final Talisman -->
+    <section class="card" style="margin-top: 18px;">
+      <h2 class="no-print" id="sec-final">٣. الشكل النهائي للطلسم</h2>
+      <div class="talisman-stage">
+        <div class="tawakkul-border" id="tawakkul-top" style="display:none;"></div>
+
+        <div class="talisman-line-wrap with-red-line" id="talisman-line">
+          <div class="talisman-glyphs" id="talisman-output">—</div>
+        </div>
+
+        <div class="tawakkul-border" id="tawakkul-bottom" style="display:none;"></div>
+        <div class="copy-feedback no-print" id="copy-msg"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ABJAD = {
+      'ا': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'و': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+      'ي': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+      'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+    };
+
+    // Estintaq table (1..1000). Note: 'أ' is used for 1 to match the manuscript orthography.
+    const UNITS = ['', 'أ', 'ب', 'ج', 'د', 'ه', 'و', 'ز', 'ح', 'ط'];
+    const TENS = ['', 'ي', 'ك', 'ل', 'م', 'ن', 'س', 'ع', 'ف', 'ص'];
+    const HUNDREDS = ['', 'ق', 'ر', 'ش', 'ت', 'ث', 'خ', 'ذ', 'ض', 'ظ'];
+
+    // Letter spelling (البسط) matching the manuscript ("و ا و", "س ي ن", "ذ أ ل", "د أ ل", "ض أ د", "ظ أ")
+    const BAST_MAP = {
+      'ا': ['أ', 'ل', 'ف'],
+      'ب': ['ب', 'أ'],
+      'ج': ['ج', 'ي', 'م'],
+      'د': ['د', 'أ', 'ل'],
+      'ه': ['ه', 'أ'],
+      'و': ['و', 'ا', 'و'],
+      'ز': ['ز', 'أ', 'ي'],
+      'ح': ['ح', 'أ'],
+      'ط': ['ط', 'أ'],
+      'ي': ['ي', 'أ'],
+      'ك': ['ك', 'أ', 'ف'],
+      'ل': ['ل', 'أ', 'م'],
+      'م': ['م', 'ي', 'م'],
+      'ن': ['ن', 'و', 'ن'],
+      'س': ['س', 'ي', 'ن'],
+      'ع': ['ع', 'ي', 'ن'],
+      'ف': ['ف', 'أ'],
+      'ص': ['ص', 'أ', 'د'],
+      'ق': ['ق', 'أ', 'ف'],
+      'ر': ['ر', 'أ'],
+      'ش': ['ش', 'ي', 'ن'],
+      'ت': ['ت', 'أ'],
+      'ث': ['ث', 'أ'],
+      'خ': ['خ', 'أ'],
+      'ذ': ['ذ', 'أ', 'ل'],
+      'ض': ['ض', 'أ', 'د'],
+      'ظ': ['ظ', 'أ'],
+      'غ': ['غ', 'ي', 'ن']
+    };
+
+    let currentLang = 'ar';
+    let latestTalismanText = '';
+
+    const I18N = {
+      ar: {
+        title: 'حاسبة الاستنطاق والبسط والجفر',
+        subtitle: 'استخراج الطلسم بالطريقة الرباعية (على عدد الطبائع الأربع)',
+        langBtn: 'English',
+        btnExample: 'مثال الشرح',
+        btnCopy: 'نسخ الطلسم',
+        btnPrint: 'طباعة',
+        secInputs: '١. الجملة والإعدادات',
+        lblSentence: 'أدخل الجملة:',
+        lblTawakkul: 'التوكيل حول الطلسم (اختياري):',
+        lblNum: 'شكل الأرقام:',
+        lblTaa: 'حرف التاء المربوطة (ة):',
+        lblYaa: 'الألف المقصورة (ى):',
+        lblRedline: 'الخط الأحمر على الطلسم',
+        lblShowTawakkul: 'إظهار التوكيل حول الطلسم',
+        secSteps: '٢. الاستخراجات الأربعة والجفر',
+        secFinal: '٣. الشكل النهائي للطلسم',
+        copied: 'تم نسخ الطلسم!',
+        ext1: 'الاستخراج الأول (مجموع الجملة)',
+        extN: (n) => `الاستخراج ${['', 'الأول', 'الثاني', 'الثالث', 'الرابع'][n]} (بسط الحروف السابقة)`,
+        estintaqLabel: 'استنطاقها',
+        sumLabel: 'مجموع الأعداد الأربعة',
+        jafr1Label: 'الجفر الأول',
+        jafr2Label: 'الجفر الثاني'
+      },
+      en: {
+        title: 'Estintaq & Jafr Talisman Calculator',
+        subtitle: '4-Stage Letter Extraction (Four Natures) & Double Jafr Method',
+        langBtn: 'العربية',
+        btnExample: 'Book Example',
+        btnCopy: 'Copy Talisman',
+        btnPrint: 'Print',
+        secInputs: '1. Sentence & Settings',
+        lblSentence: 'Enter Sentence:',
+        lblTawakkul: 'Tawakkul around Talisman (Optional):',
+        lblNum: 'Numeral Format:',
+        lblTaa: 'Ta Marbuta (ة):',
+        lblYaa: 'Alif Maqsura (ى):',
+        lblRedline: 'Red line across Talisman',
+        lblShowTawakkul: 'Show Tawakkul around Talisman',
+        secSteps: '2. The 4 Extractions & Jafr',
+        secFinal: '3. Final Talisman Output',
+        copied: 'Talisman copied to clipboard!',
+        ext1: 'Extraction 1 (Sentence Sum)',
+        extN: (n) => `Extraction ${n} (Expanded Letters)`,
+        estintaqLabel: 'Estintaq',
+        sumLabel: 'Sum of 4 Numbers',
+        jafr1Label: 'First Jafr',
+        jafr2Label: 'Second Jafr'
+      }
+    };
+
+    function toggleLang() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('app-title').textContent = t.title;
+      document.getElementById('app-subtitle').textContent = t.subtitle;
+      document.getElementById('lang-btn').textContent = t.langBtn;
+      document.getElementById('btn-example').textContent = t.btnExample;
+      document.getElementById('btn-copy').textContent = t.btnCopy;
+      document.getElementById('btn-print').textContent = t.btnPrint;
+      document.getElementById('sec-inputs').textContent = t.secInputs;
+      document.getElementById('lbl-sentence').textContent = t.lblSentence;
+      document.getElementById('lbl-tawakkul').textContent = t.lblTawakkul;
+      document.getElementById('lbl-num').textContent = t.lblNum;
+      document.getElementById('lbl-taa').textContent = t.lblTaa;
+      document.getElementById('lbl-yaa').textContent = t.lblYaa;
+      document.getElementById('lbl-redline').textContent = t.lblRedline;
+      document.getElementById('lbl-show-tawakkul').textContent = t.lblShowTawakkul;
+      document.getElementById('sec-steps').textContent = t.secSteps;
+      document.getElementById('sec-final').textContent = t.secFinal;
+      calculate();
+    }
+
+    function stripDiacritics(str) {
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+    }
+
+    function normalizeChar(ch, taaMode, yaaMode) {
+      if ('أإآٱ'.includes(ch)) return 'ا';
+      if (ch === 'ى') return yaaMode === '1' ? 'ا' : 'ي';
+      if (ch === 'ة') return taaMode === '400' ? 'ت' : 'ه';
+      if (ch === 'ؤ') return 'و';
+      if (ch === 'ئ') return 'ي';
+      return ch;
+    }
+
+    function abjadSum(text, taaMode, yaaMode) {
+      let sum = 0;
+      for (const raw of stripDiacritics(text)) {
+        const ch = normalizeChar(raw, taaMode, yaaMode);
+        if (ABJAD[ch]) sum += ABJAD[ch];
+      }
+      return sum;
+    }
+
+    // Estintaq: Units -> Tens -> Hundreds -> Thousands
+    function estintaq(num) {
+      if (num <= 0) return [];
+      const letters = [];
+      const u = num % 10;
+      const t = Math.floor((num % 100) / 10);
+      const h = Math.floor((num % 1000) / 100);
+      const th = Math.floor(num / 1000);
+
+      if (u > 0) letters.push(UNITS[u]);
+      if (t > 0) letters.push(TENS[t]);
+      if (h > 0) letters.push(HUNDREDS[h]);
+
+      if (th === 1) {
+        letters.push('غ');
+      } else if (th > 1) {
+        letters.push(...estintaq(th), 'غ');
+      }
+      return letters;
+    }
+
+    // Expand array of Arabic letters using Bast (letter names)
+    function bastLetters(letterArr, taaMode, yaaMode) {
+      const expanded = [];
+      for (const raw of letterArr) {
+        const ch = normalizeChar(raw, taaMode, yaaMode);
+        if (BAST_MAP[ch]) {
+          expanded.push(...BAST_MAP[ch]);
+        }
+      }
+      return expanded;
+    }
+
+    function formatDigits(val, mode) {
+      const s = String(val);
+      if (mode === 'en') return s;
+      const ar = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return s.replace(/\d/g, d => ar[Number(d)]);
+    }
+
+    function digitSum(num) {
+      return String(num).split('').reduce((acc, d) => acc + Number(d), 0);
+    }
+
+    function formatDigitSumExpr(num, mode) {
+      // Display units-to-highest matching RTL Arabic addition: 1 + 1 + 6 + 3
+      const digits = String(num).split('').reverse().map(d => formatDigits(d, mode));
+      return digits.join(' + ');
+    }
+
+    function loadExample() {
+      document.getElementById('sentence').value = 'الله يفتح علي زيد بن هدي';
+      calculate();
+    }
+
+    function copyTalisman() {
+      if (!latestTalismanText) return;
+      navigator.clipboard.writeText(latestTalismanText).then(() => {
+        const msg = document.getElementById('copy-msg');
+        msg.textContent = I18N[currentLang].copied;
+        setTimeout(() => { msg.textContent = ''; }, 2200);
+      });
+    }
+
+    function calculate() {
+      const sentence = document.getElementById('sentence').value;
+      const tawakkul = document.getElementById('tawakkul').value.trim();
+      const numMode = document.getElementById('num-mode').value;
+      const taaMode = document.getElementById('taa-mode').value;
+      const yaaMode = document.getElementById('yaa-mode').value;
+      const showRed = document.getElementById('chk-redline').checked;
+      const showTawakkul = document.getElementById('chk-tawakkul').checked;
+      const t = I18N[currentLang];
+
+      const extractions = [];
+
+      // Extraction 1
+      const n1 = abjadSum(sentence, taaMode, yaaMode);
+      const l1 = estintaq(n1);
+      extractions.push({ num: n1, letters: l1, bast: null });
+
+      // Extractions 2, 3, 4
+      let prevLetters = l1;
+      for (let i = 2; i <= 4; i++) {
+        const expanded = bastLetters(prevLetters, taaMode, yaaMode);
+        const n = abjadSum(expanded.join(''), taaMode, yaaMode);
+        const l = estintaq(n);
+        extractions.push({ num: n, letters: l, bast: expanded });
+        prevLetters = l;
+      }
+
+      // Render steps
+      const stepsWrap = document.getElementById('steps-container');
+      stepsWrap.innerHTML = '';
+
+      extractions.forEach((ext, idx) => {
+        const card = document.createElement('div');
+        card.className = 'step-card';
+        const title = idx === 0 ? t.ext1 : t.extN(idx + 1);
+        const lettersStr = ext.letters.length ? ext.letters.join(' ') : '—';
+        const bastHtml = ext.bast
+          ? `<div class="bast-line">${ext.bast.join(' ')}</div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="step-head">
+            <span>${title}</span>
+            <span>
+              <span class="badge-num">${formatDigits(ext.num, numMode)}</span>
+              &nbsp;|&nbsp;
+              <small>${t.estintaqLabel}:</small>
+              <span class="badge-letters">${lettersStr}</span>
+            </span>
+          </div>
+          ${bastHtml}
+        `;
+        stepsWrap.appendChild(card);
+      });
+
+      // Sum + Double Jafr
+      const totalSum = extractions.reduce((acc, e) => acc + e.num, 0);
+      const jafr1 = digitSum(totalSum);
+      let jafr2 = digitSum(jafr1);
+      while (jafr2 >= 10) {
+        jafr2 = digitSum(jafr2);
+      }
+
+      const jafrWrap = document.getElementById('jafr-container');
+      const numsList = extractions.map(e => formatDigits(e.num, numMode)).join(' ! ');
+      jafrWrap.innerHTML = `
+        <div class="jafr-line">${t.sumLabel}: ${numsList} = <strong>${formatDigits(totalSum, numMode)}</strong></div>
+        <div class="jafr-line">${t.jafr1Label}: ${formatDigitSumExpr(totalSum, numMode)} = <strong>${formatDigits(jafr1, numMode)}</strong></div>
+        <div class="jafr-line">${t.jafr2Label}: ${formatDigitSumExpr(jafr1, numMode)} = <strong>${formatDigits(jafr2, numMode)}</strong></div>
+      `;
+
+      // Final Talisman assembly: Jafr1 + all 4 extracted letter groups + Jafr2
+      const allLetters = extractions.flatMap(e => e.letters);
+      const parts = [
+        formatDigits(jafr1, numMode),
+        ...allLetters,
+        formatDigits(jafr2, numMode)
+      ];
+      latestTalismanText = totalSum > 0 ? parts.join(' ') : '—';
+
+      document.getElementById('talisman-output').textContent = latestTalismanText;
+      document.getElementById('talisman-line').classList.toggle('with-red-line', showRed);
+
+      const topT = document.getElementById('tawakkul-top');
+      const botT = document.getElementById('tawakkul-bottom');
+      if (showTawakkul && tawakkul) {
+        topT.style.display = 'block';
+        botT.style.display = 'block';
+        topT.textContent = tawakkul;
+        botT.textContent = tawakkul;
+      } else {
+        topT.style.display = 'none';
+        botT.style.display = 'none';
+      }
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
